@@ -3,9 +3,7 @@ package helium314.keyboard.latin.utils
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -21,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import helium314.keyboard.latin.R
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val material3 = Typography()
@@ -46,14 +43,13 @@ fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit
             surfaceContainerHigh = Color(0xFFECE6F0),
         )
     }
-    MaterialExpressiveTheme(
+    MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography(
             titleLarge = material3.titleLarge.copy(fontWeight = FontWeight.Bold),
             titleMedium = material3.titleMedium.copy(fontWeight = FontWeight.Bold),
             titleSmall = material3.titleSmall.copy(fontWeight = FontWeight.Bold)
         ),
-        motionScheme = MotionScheme.expressive(),
         shapes = Shapes(
             small = RoundedCornerShape(12.dp),
             medium = RoundedCornerShape(20.dp),
