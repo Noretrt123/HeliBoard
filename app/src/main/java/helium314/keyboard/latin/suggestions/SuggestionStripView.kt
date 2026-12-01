@@ -145,7 +145,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarContainer.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = 500f.dpToPxF(resources)
-            setColor(colors.get(ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND))
+            setColor(colors.get(ColorType.FUNCTIONAL_KEY_BACKGROUND))
         }
         toolbarContainer.clipToOutline = true
         (toolbarContainer.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
@@ -175,6 +175,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val button = createToolbarKey(context, pinnedKey)
             button.layoutParams = toolbarKeyLayoutParams
             setupKey(button, colors)
+            // Material 3 Expressive: pinned keys as wavy cookie buttons
+            val cookie = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.toolbar_expand_key_background)!!.mutate()
+            colors.setColor(cookie, ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
+            button.background = cookie
+            colors.setColor(button, ColorType.TOOL_BAR_EXPAND_KEY)
             pinnedKeys.addView(button)
             val pinnedKeyInToolbar = toolbar.findViewWithTag<View>(pinnedKey)
             if (pinnedKeyInToolbar != null && Settings.getValues().mQuickPinToolbarKeys)
