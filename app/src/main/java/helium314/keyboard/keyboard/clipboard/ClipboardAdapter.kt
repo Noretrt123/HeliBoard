@@ -92,8 +92,14 @@ class ClipboardAdapter(
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouch(view: View, event: MotionEvent): Boolean {
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                keyEventListener.onKeyDown(view.tag as Long)
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    keyEventListener.onKeyDown(view.tag as Long)
+                    view.animate().scaleX(0.94f).scaleY(0.94f).setDuration(140).start()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    view.animate().scaleX(1f).scaleY(1f).setDuration(260)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(2f)).start()
             }
             return false
         }

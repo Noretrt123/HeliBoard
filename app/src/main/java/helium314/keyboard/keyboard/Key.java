@@ -843,6 +843,11 @@ public class Key implements Comparable<Key> {
         mPressed = false;
     }
 
+    /** true while the key is held down (used for the press animation) */
+    public final boolean isHeldDown() {
+        return mPressed;
+    }
+
     public final boolean isEnabled() {
         return mEnabled;
     }

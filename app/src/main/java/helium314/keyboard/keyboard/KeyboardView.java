@@ -42,6 +42,7 @@ import helium314.keyboard.latin.suggestions.MoreSuggestionsView;
 import helium314.keyboard.latin.utils.TypefaceUtils;
 
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 
 /** A view that renders a virtual {@link Keyboard}. */
 // todo: this ThemeStyle-dependent stuff really should not be in here!
@@ -84,6 +85,9 @@ public class KeyboardView extends View {
     private boolean mInvalidateAllKeys;
     /** The keys that should be drawn */
     private final HashSet<Key> mInvalidatedKeys = new HashSet<>();
+    /** press animation progress per key, 0 = released, 1 = fully pressed */
+    private final IdentityHashMap<Key, Float> mPressAnimation = new IdentityHashMap<>();
+    private boolean mPressAnimating = false;
     /** The working rectangle for clipping */
     private final Rect mClipRect = new Rect();
     /** The keyboard bitmap buffer for faster updates */
@@ -325,6 +329,10 @@ public class KeyboardView extends View {
 
         mInvalidatedKeys.clear();
         mInvalidateAllKeys = false;
+        if (mPressAnimating) {
+            mPressAnimating = false;
+            postInvalidateOnAnimation();
+        }
     }
 
     private void onDrawKey(@NonNull final Key key, @NonNull final Canvas canvas,
@@ -332,6 +340,24 @@ public class KeyboardView extends View {
         final int keyDrawX = key.getDrawX() + getPaddingLeft();
         final int keyDrawY = key.getY() + getPaddingTop();
         canvas.translate(keyDrawX, keyDrawY);
+
+        // smooth press animation: ease the scale towards the target on every frame
+        final float target = key.isHeldDown() && !key.isSpacer() ? 1f : 0f;
+        final Float stored = mPressAnimation.get(key);
+        float progress = stored == null ? 0f : stored;
+        if (progress != target) {
+            progress += (target - progress) * 0.28f;
+            if (Math.abs(target - progress) < 0.02f) progress = target;
+            if (progress == 0f) mPressAnimation.remove(key);
+            else mPressAnimation.put(key, progress);
+            if (progress != target) mPressAnimating = true;
+        }
+        final boolean scaled = progress > 0f;
+        if (scaled) {
+            final float s = 1f - 0.08f * progress;
+            canvas.save();
+            canvas.scale(s, s, key.getDrawWidth() / 2f, key.getHeight() / 2f);
+        }
 
         final KeyVisualAttributes attr = key.getVisualAttributes();
         // don't use the raw key height, linear font scaling with height is too extreme
@@ -345,6 +371,7 @@ public class KeyboardView extends View {
         }
         onDrawKeyTopVisuals(key, canvas, paint, params);
 
+        if (scaled) canvas.restore();
         canvas.translate(-keyDrawX, -keyDrawY);
     }
 
