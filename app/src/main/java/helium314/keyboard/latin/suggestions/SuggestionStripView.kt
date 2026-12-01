@@ -141,6 +141,18 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         colors.setColor(toolbarExpandKey, ColorType.TOOL_BAR_EXPAND_KEY)
         colors.setColor(toolbarExpandKey.background, ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
 
+        // Material 3 Expressive: toolbar as a rounded pill
+        toolbarContainer.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 500f.dpToPxF(resources)
+            setColor(colors.get(ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND))
+        }
+        toolbarContainer.clipToOutline = true
+        (toolbarContainer.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
+            it.marginStart = 6.dpToPx(resources)
+            it.marginEnd = 6.dpToPx(resources)
+        }
+
         // background indicator for pinned keys
         val color = colors.get(ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND) or -0x1000000 // ignore alpha (in Java this is more readable 0xFF000000)
         enabledToolKeyBackground.colors = intArrayOf(color, Color.TRANSPARENT)
@@ -553,3 +565,5 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         private val TAG = SuggestionStripView::class.java.simpleName
     }
 }
+
+private fun Float.dpToPxF(res: android.content.res.Resources) = this * res.displayMetrics.density
